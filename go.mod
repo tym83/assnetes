@@ -1,6 +1,6 @@
 module github.com/tym83/assnetes
 
-go 1.26.5
+go 1.26.11
 
 require (
 	github.com/go-logr/logr v1.4.3
