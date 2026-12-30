@@ -1,0 +1,609 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: ПроизводственныйКалендарь
+  name: productioncalendars.xn--80ajopdiccfkc.xn--90a0bg
+spec:
+  group: xn--80ajopdiccfkc.xn--90a0bg
+  names:
+    categories:
+      - assnetes
+    kind: ProductionCalendar
+    listKind: ProductionCalendarList
+    plural: productioncalendars
+    singular: productioncalendar
+  scope: Cluster
+  versions:
+    - additionalPrinterColumns:
+        - jsonPath: .spec.Год
+          name: Год
+          type: integer
+        - jsonPath: .status.РабочихДней
+          name: Рабочих дней
+          type: integer
+        - jsonPath: .status.СегодняРабочий
+          name: Сегодня рабочий
+          type: boolean
+        - jsonPath: .metadata.creationTimestamp
+          name: Возраст
+          type: date
+      name: v1
+      schema:
+        openAPIV3Schema:
+          description: Производственный календарь страны на год и правила, когда людям нельзя ничего менять в кластере.
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              properties:
+                Год:
+                  minimum: 2013
+                  type: integer
+                ЗапретВыкатки:
+                  properties:
+                    ВВыходные:
+                      default: true
+                      type: boolean
+                    ВПраздники:
+                      default: true
+                      type: boolean
+                    ВПятницуПослеЧаса:
+                      default: 24
+                      description: 24 — не запрещать
+                      maximum: 24
+                      minimum: 0
+                      type: integer
+                    ВСокращённыйДеньПослеЧаса:
+                      default: 15
+                      maximum: 24
+                      minimum: 0
+                      type: integer
+                    ДнейДоПраздников:
+                      default: 7
+                      description: За сколько дней до майских и новогодних всё замирает
+                      maximum: 31
+                      minimum: 0
+                      type: integer
+                    ОбедДоЧаса:
+                      default: 14
+                      description: Равен началу — без обеда
+                      maximum: 24
+                      minimum: 0
+                      type: integer
+                    ОбедСЧаса:
+                      default: 13
+                      description: Обед в рабочие дни по местному времени календаря
+                      maximum: 24
+                      minimum: 0
+                      type: integer
+                    ПередМайскими:
+                      default: true
+                      description: Давайте уже после майских
+                      type: boolean
+                    ПередНовымГодом:
+                      default: true
+                      description: Давайте уже после праздников
+                      type: boolean
+                  type: object
+                Источник:
+                  default: https://xmlcalendar.ru/data
+                  type: string
+                Страна:
+                  default: ru
+                  description: Код страны календаря
+                  enum:
+                    - ru
+                    - by
+                    - kz
+                    - uz
+                  type: string
+                ЧасовойПояс:
+                  default: Europe/Moscow
+                  type: string
+              required:
+                - Год
+              type: object
+            status:
+              properties:
+                Дни:
+                  items:
+                    properties:
+                      Дата:
+                        type: string
+                      Праздник:
+                        type: string
+                      Тип:
+                        enum:
+                          - Выходной
+                          - Сокращённый
+                          - Рабочий
+                        type: string
+                    type: object
+                  type: array
+                Загружен:
+                  format: date-time
+                  type: string
+                Праздники:
+                  items:
+                    type: string
+                  type: array
+                РабочихДней:
+                  type: integer
+                СегодняРабочий:
+                  type: boolean
+                Сообщение:
+                  type: string
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+          type: object
+      served: true
+      storage: true
+      subresources:
+        status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: КурсыВалют
+  name: currencyrates.xn--80ajopdiccfkc.xn--90a0bg
+spec:
+  group: xn--80ajopdiccfkc.xn--90a0bg
+  names:
+    categories:
+      - assnetes
+    kind: CurrencyRates
+    listKind: CurrencyRatesList
+    plural: currencyrates
+    singular: currencyrates
+  scope: Cluster
+  versions:
+    - additionalPrinterColumns:
+        - jsonPath: .status.НаДату
+          name: На дату
+          type: string
+        - jsonPath: .status.ИтогоРублейВМесяц
+          name: Итого руб/мес
+          type: number
+        - jsonPath: .metadata.creationTimestamp
+          name: Возраст
+          type: date
+      name: v1
+      schema:
+        openAPIV3Schema:
+          description: Курсы валют ЦБ РФ и во что обходятся подразделения кластера по запросам ресурсов.
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              properties:
+                Валюты:
+                  description: Коды валют, например USD, EUR, CNY, KZT
+                  items:
+                    type: string
+                  type: array
+                Источник:
+                  default: https://www.cbr.ru
+                  type: string
+                ЦенаГигабайтаВЧас:
+                  default: 0.3
+                  description: Рублей за гибибайт запрошенной памяти в час
+                  minimum: 0
+                  type: number
+                ЦенаЯдраВЧас:
+                  default: 1.2
+                  description: Рублей за одно запрошенное ядро в час
+                  minimum: 0
+                  type: number
+              type: object
+            status:
+              properties:
+                ИтогоРублейВМесяц:
+                  type: number
+                Курсы:
+                  items:
+                    properties:
+                      Валюта:
+                        type: string
+                      Курс:
+                        type: number
+                      Название:
+                        type: string
+                    type: object
+                  type: array
+                НаДату:
+                  type: string
+                Расходы:
+                  items:
+                    properties:
+                      ВВалютах:
+                        additionalProperties:
+                          type: string
+                        type: object
+                      ГигабайтПамяти:
+                        type: number
+                      Подразделение:
+                        type: string
+                      РублейВМесяц:
+                        type: number
+                      Ядер:
+                        type: number
+                    type: object
+                  type: array
+                Сообщение:
+                  type: string
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+          type: object
+      served: true
+      storage: true
+      subresources:
+        status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: АктСверки
+  name: reconciliationacts.xn--80ajopdiccfkc.xn--90a0bg
+spec:
+  group: xn--80ajopdiccfkc.xn--90a0bg
+  names:
+    categories:
+      - assnetes
+    kind: ReconciliationAct
+    listKind: ReconciliationActList
+    plural: reconciliationacts
+    singular: reconciliationact
+  scope: Cluster
+  versions:
+    - additionalPrinterColumns:
+        - jsonPath: .status.Сошлось
+          name: Сошлось
+          type: boolean
+        - jsonPath: .status.Сверено
+          name: Сверено
+          type: integer
+        - jsonPath: .status.Расхождений
+          name: Расхождений
+          type: integer
+        - jsonPath: .status.ДатаСверки
+          name: Дата сверки
+          type: string
+        - jsonPath: .metadata.creationTimestamp
+          name: Возраст
+          type: date
+      name: v1
+      schema:
+        openAPIV3Schema:
+          description: Сверка объектов кластера с манифестами в Git — «данными контрагента».
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              properties:
+                Источник:
+                  description: 'Откуда брать манифесты: адрес, от которого отсчитываются Файлы (https://raw.githubusercontent.com/организация/репозиторий/main), или «справочник:Подразделение/Имя» — манифесты в Справочнике кластера.'
+                  type: string
+                Параметры:
+                  additionalProperties:
+                    type: string
+                  description: Параметры манифестов
+                  type: object
+                ПериодичностьМинут:
+                  default: 10
+                  minimum: 1
+                  type: integer
+                Подразделение:
+                  description: Куда манифесты проводятся, если не сказано иначе
+                  type: string
+                Файлы:
+                  items:
+                    type: string
+                  type: array
+              required:
+                - Источник
+                - Файлы
+              type: object
+            status:
+              properties:
+                Акт:
+                  type: string
+                ДатаСверки:
+                  type: string
+                Расхождений:
+                  type: integer
+                Расхождения:
+                  items:
+                    properties:
+                      ДанныеКонтрагента:
+                        type: string
+                      Документ:
+                        type: string
+                      НашиДанные:
+                        type: string
+                      Поле:
+                        type: string
+                    type: object
+                  type: array
+                Сверено:
+                  type: integer
+                Сообщение:
+                  type: string
+                Сошлось:
+                  type: boolean
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+          type: object
+      served: true
+      storage: true
+      subresources:
+        status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: ГлавнаяКнига
+  name: ledgers.xn--80ajopdiccfkc.xn--90a0bg
+spec:
+  group: xn--80ajopdiccfkc.xn--90a0bg
+  names:
+    categories:
+      - assnetes
+    kind: Ledger
+    listKind: LedgerList
+    plural: ledgers
+    shortNames:
+      - kniga
+    singular: ledger
+  scope: Namespaced
+  versions:
+    - additionalPrinterColumns:
+        - jsonPath: .status.Ревизия
+          name: Ревизия
+          type: string
+        - jsonPath: .status.Разнесено
+          name: Разнесено
+          type: boolean
+        - jsonPath: .status.Сошлось
+          name: Сошлось
+          type: boolean
+        - jsonPath: .status.Расхождений
+          name: Расхождений
+          type: integer
+        - jsonPath: .spec.ДатаЗапрета
+          name: Дата запрета
+          type: string
+        - jsonPath: .metadata.creationTimestamp
+          name: Возраст
+          type: date
+      name: v1
+      schema:
+        openAPIV3Schema:
+          description: 'Главная книга БухОпс: источник истины кластера. Объекты кластера — остатки по счетам, которые сложились из учтённых операций журнала; книга публикует их Flux как выписку (ExternalArtifact), а групповое перепроведение (Kustomization) разносит выписку по кластеру.'
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              properties:
+                ДатаЗапрета:
+                  description: Дата запрета изменения данных, включительно. Операции этой датой и раньше не принимаются.
+                  pattern: ^\d{4}-\d{2}-\d{2}
+                  type: string
+                ИнтервалРазноски:
+                  default: 5m
+                  description: Как часто Flux перепроводит кластер по выписке
+                  type: string
+                ПериодичностьСверкиМинут:
+                  default: 1
+                  minimum: 1
+                  type: integer
+                ПланСчетов:
+                  items:
+                    properties:
+                      Вид:
+                        default: Активный
+                        enum:
+                          - Активный
+                          - Пассивный
+                          - АктивноПассивный
+                        type: string
+                      Код:
+                        pattern: ^[0-9А-Яа-яЁё.]+$
+                        type: string
+                      Наименование:
+                        type: string
+                    required:
+                      - Код
+                    type: object
+                  type: array
+                Подписанты:
+                  description: 'Кто ставит вторую подпись: пользователи кластера. Пусто — любой, кроме автора операции.'
+                  items:
+                    type: string
+                  type: array
+                Подразделение:
+                  description: Куда проводятся документы, у которых подразделение не указано
+                  type: string
+              required:
+                - ПланСчетов
+              type: object
+            status:
+              properties:
+                Выписка:
+                  type: string
+                ДатаСверки:
+                  type: string
+                НеУчтеноОпераций:
+                  type: integer
+                Остатки:
+                  items:
+                    properties:
+                      Сальдо:
+                        type: number
+                      Счёт:
+                        type: string
+                    type: object
+                  type: array
+                Разнесено:
+                  type: boolean
+                Расхождений:
+                  type: integer
+                Расхождения:
+                  items:
+                    properties:
+                      ВКластере:
+                        type: string
+                      Документ:
+                        type: string
+                      ПоУчёту:
+                        type: string
+                      Поле:
+                        type: string
+                    type: object
+                  type: array
+                Ревизия:
+                  type: string
+                Сообщение:
+                  type: string
+                Сошлось:
+                  type: boolean
+                УчтеноОпераций:
+                  type: integer
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+          type: object
+      served: true
+      storage: true
+      subresources:
+        status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: Операция
+  name: operations.xn--80ajopdiccfkc.xn--90a0bg
+spec:
+  group: xn--80ajopdiccfkc.xn--90a0bg
+  names:
+    categories:
+      - assnetes
+    kind: Operation
+    listKind: OperationList
+    plural: operations
+    shortNames:
+      - op
+    singular: operation
+  scope: Namespaced
+  versions:
+    - additionalPrinterColumns:
+        - jsonPath: .spec.Дата
+          name: Дата
+          type: string
+        - jsonPath: .spec.Содержание
+          name: Содержание
+          type: string
+        - jsonPath: .spec.Автор
+          name: Автор
+          type: string
+        - jsonPath: .spec.Утвердил
+          name: Утвердил
+          type: string
+        - jsonPath: .status.Учтена
+          name: Учтена
+          type: boolean
+        - jsonPath: .status.Причина
+          name: Причина
+          type: string
+        - jsonPath: .metadata.creationTimestamp
+          name: Возраст
+          type: date
+      name: v1
+      schema:
+        openAPIV3Schema:
+          description: 'Хозяйственная операция журнала БухОпс: проводки Дт/Кт и, при необходимости, первичный документ — манифест на языке 1С. Операции не меняют и не удаляют: ошибку исправляет сторно.'
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              properties:
+                Автор:
+                  description: Кто составил операцию; 1сctl заполняет сам
+                  type: string
+                Дата:
+                  pattern: ^\d{4}-\d{2}-\d{2}
+                  type: string
+                Книга:
+                  type: string
+                Первичка:
+                  description: Первичный документ — манифест на языке 1С; Сальдо("01/Витрина") в нём — остаток по счёту
+                  type: string
+                Проводки:
+                  items:
+                    properties:
+                      Дт:
+                        type: string
+                      Кт:
+                        type: string
+                      Содержание:
+                        type: string
+                      Сумма:
+                        type: number
+                    required:
+                      - Дт
+                      - Кт
+                      - Сумма
+                    type: object
+                  type: array
+                Содержание:
+                  type: string
+                Сторнирует:
+                  description: Какую операцию отменяет эта
+                  type: string
+                Утвердил:
+                  description: Вторая подпись
+                  type: string
+              required:
+                - Дата
+                - Книга
+              type: object
+            status:
+              properties:
+                Отпечаток:
+                  type: string
+                Причина:
+                  type: string
+                СторнированаОперацией:
+                  type: string
+                Учтена:
+                  type: boolean
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+          type: object
+      served: true
+      storage: true
+      subresources:
+        status: {}

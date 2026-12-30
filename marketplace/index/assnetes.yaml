@@ -1,0 +1,16 @@
+# Entry for the Cozystack community index. The set of fields is fixed
+# (cmd/cozypkg/cmd/index.go).
+name: assnetes
+ociRef: oci://ghcr.io/tym83/assnetes/catalog
+version: v0.1.0
+description: Operators written in the 1C language for your Kubernetes cluster, with BukhOps, a handbook and browser labs
+homepage: https://github.com/tym83/assnetes
+maintainer: tym83
+tags:
+  - assnetes
+  - kubernetes
+  - 1c
+  - education
+signing:
+  identity: https://github.com/tym83/assnetes/.github/workflows/publish.yml@refs/heads/main
+  issuer: https://token.actions.githubusercontent.com

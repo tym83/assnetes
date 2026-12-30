@@ -1,0 +1,95 @@
+{{- if not (or .Values.office .Values.enterprise .Values.bitrix) }}
+{{- fail "nothing to install: turn on office, enterprise or bitrix" }}
+{{- end }}
+{{- if and .Values.enterprise (not (.Capabilities.APIVersions.Has "postgresql.cnpg.io/v1/Cluster")) }}
+{{- fail "the operator of 1C:Enterprise needs CloudNativePG, and this cluster has no postgresql.cnpg.io/v1 Cluster; install it first, or set enterprise to false" }}
+{{- end }}
+{{- /* Names of the runners, and the operators each of them runs, as in hack/gen-recipes.sh. */}}
+{{- $runners := dict }}
+{{- if .Values.office }}
+{{- $_ := set $runners "obrabotchik" (list "proizvodstvennyj-kalendar" "kursy-valyut" "data-zapreta" "udalenie-pomechennyh" "akt-sverki" "glavnaya-kniga") }}
+{{- end }}
+{{- if .Values.enterprise }}
+{{- $_ := set $runners "obrabotchik-1c" (list "1c-predpriyatie") }}
+{{- end }}
+{{- if .Values.bitrix }}
+{{- $_ := set $runners "obrabotchik-bitrix" (list "bitrix") }}
+{{- end }}
+{{- range $name, $operators := $runners }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  labels: {{- include "assnetes.labels" $ | nindent 4 }}
+---
+# Operators written in the 1C language work with any kind, so they get the
+# whole cluster. The chart belongs in a cluster of your own.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $name }}-{{ $.Release.Namespace }}
+  labels: {{- include "assnetes.labels" $ | nindent 4 }}
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: cluster-admin }
+subjects:
+  - { kind: ServiceAccount, name: {{ $name }}, namespace: {{ $.Release.Namespace }} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "assnetes.labels" $ | nindent 4 }}
+spec:
+  selector: { prilozhenie: {{ $name }} }
+  ports:
+    - { name: proverki, port: 443, targetPort: proverki }
+    - { name: vypiski, port: 9090, targetPort: vypiski }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "assnetes.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $.Values.replicas }}
+  selector:
+    matchLabels: { prilozhenie: {{ $name }} }
+  template:
+    metadata:
+      labels:
+        prilozhenie: {{ $name }}
+        {{- include "assnetes.labels" $ | nindent 8 }}
+    spec:
+      serviceAccountName: {{ $name }}
+      securityContext: {{- include "assnetes.pod" $ | nindent 8 }}
+      containers:
+        - name: obrabotchik
+          image: {{ $.Values.images.operators | quote }}
+          args:
+            - --service={{ $name }}
+            - --id={{ $name }}
+            - --namespace={{ $.Release.Namespace }}
+            - --vidy=false # the kinds are in crds/
+            {{- range $operators }}
+            - /obrabotki/{{ . }}
+            {{- end }}
+          ports:
+            - { name: proverki, containerPort: 9443 }
+            - { name: vypiski, containerPort: 9090 }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8081 }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8081 }
+          resources: {{- toYaml $.Values.resources | nindent 12 }}
+          securityContext: {{- include "assnetes.container" $ | nindent 12 }}
+{{- end }}
+{{- if .Values.office }}
+---
+# The operators fill in the webhooks when they start. The object is here so
+# that removing the release removes it too.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: obrabotchik-{{ .Release.Namespace }}-obrabotchik
+  labels: {{- include "assnetes.labels" . | nindent 4 }}
+{{- end }}

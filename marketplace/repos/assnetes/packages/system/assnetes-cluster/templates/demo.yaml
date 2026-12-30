@@ -1,0 +1,66 @@
+{{- if .Values.demo }}
+{{- if not .Values.enterprise }}
+{{- fail "the demo needs the operator of 1C:Enterprise; set enterprise to true" }}
+{{- end }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-buhgalteriya
+  labels: {{- include "assnetes.labels" . | nindent 4 }}
+---
+{{ .Files.Get "files/demo.yaml" | replace "STAND-IN-IMAGE" .Values.images.standIn | replace "POSTGRES-IMAGE" .Values.images.postgres }}
+---
+# An infobase is struck off the 1C cluster before it goes, and only its
+# operator can do that. Helm would delete the operator first, so the demo is
+# deleted here.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: demo-cleanup
+  labels: {{- include "assnetes.labels" . | nindent 4 }}
+  annotations: {{- include "assnetes.cleanup" "-1" | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: demo-cleanup
+  namespace: demo-buhgalteriya
+  annotations: {{- include "assnetes.cleanup" "-1" | nindent 4 }}
+rules:
+  - apiGroups: [xn--80ajopdiccfkc.xn--90a0bg]
+    resources: [infobases]
+    verbs: [get, list, watch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: demo-cleanup
+  namespace: demo-buhgalteriya
+  annotations: {{- include "assnetes.cleanup" "-1" | nindent 4 }}
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: demo-cleanup }
+subjects:
+  - { kind: ServiceAccount, name: demo-cleanup, namespace: {{ .Release.Namespace }} }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: demo-cleanup
+  labels: {{- include "assnetes.labels" . | nindent 4 }}
+  annotations: {{- include "assnetes.cleanup" "0" | nindent 4 }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 240
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: demo-cleanup
+      securityContext: {{- include "assnetes.pod" . | nindent 8 }}
+      containers:
+        - name: kubectl
+          image: {{ .Values.images.kubectl | quote }}
+          args: [--namespace=demo-buhgalteriya, delete, infobases.xn--80ajopdiccfkc.xn--90a0bg, --all, --ignore-not-found, --timeout=2m]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          securityContext: {{- include "assnetes.container" . | nindent 12 }}
+{{- end }}

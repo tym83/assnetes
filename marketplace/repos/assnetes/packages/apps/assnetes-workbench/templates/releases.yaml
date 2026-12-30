@@ -1,0 +1,19 @@
+{{- $v := .Values }}
+{{- if not (or $v.operators $v.handbook $v.lab) }}
+{{- fail "a workbench needs at least one part: operators, handbook or lab" }}
+{{- end }}
+{{- if $v.operators }}
+{{- if not $v.cluster }}
+{{- fail "set cluster to the name of a Kubernetes cluster in this tenant, or set operators to false" }}
+{{- end }}
+{{ include "workbench.release" (dict "root" $ "part" "app" "component" "assnetes" "values"
+     (dict "cluster" $v.cluster "demo" $v.demo "artifactPrefix" $v.artifactPrefix "artifactNamespace" $v.artifactNamespace)) }}
+{{- end }}
+{{- if $v.handbook }}
+{{ include "workbench.release" (dict "root" $ "part" "handbook" "component" "assnetes-handbook" "values"
+     (dict "host" $v.handbookHost "ingressClassName" $v.ingressClassName)) }}
+{{- end }}
+{{- if $v.lab }}
+{{ include "workbench.release" (dict "root" $ "part" "lab" "component" "assnetes-lab" "values"
+     (dict "host" $v.labHost "ingressClassName" $v.ingressClassName)) }}
+{{- end }}

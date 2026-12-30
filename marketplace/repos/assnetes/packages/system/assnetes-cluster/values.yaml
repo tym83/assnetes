@@ -1,0 +1,24 @@
+# The assnetes application fills these in; its schema describes them.
+
+# The six general operators of accounting, BukhOps among them.
+office: true
+# The operator of 1C:Enterprise. It needs CloudNativePG in the cluster.
+enterprise: false
+# The operator of 1C-Bitrix sites.
+bitrix: false
+# 1C:Accounting on the stand-in of the platform, in the namespace demo-buhgalteriya. It needs enterprise.
+demo: false
+# Pods of each operator. One works, the others wait to take over.
+replicas: 2
+images:
+  # Published by the release of Assnetes whose version is appVersion.
+  operators: ghcr.io/tym83/assnetes-obrabotchik:0.3.0
+  standIn: ghcr.io/tym83/assnetes-1c-zaglushka:0.3.0
+  # PostgreSQL for 1C, for amd64 only. The operator sets parameters that
+  # PostgreSQL 19, the default of CloudNativePG 1.31, no longer has.
+  postgres: ghcr.io/tym83/assnetes-1c-postgresql:18-1c-0.3.0
+  # Deletes the demo while its operator still runs.
+  kubectl: registry.k8s.io/kubectl:v1.37.0
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 256Mi }
