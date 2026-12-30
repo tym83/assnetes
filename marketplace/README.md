@@ -27,8 +27,8 @@ Cozystack 1.8.1 offers neither Flux nor CloudNativePG as an addon of a tenant's 
 ## Release
 
 1. Set the version in `index/assnetes.yaml`, in the charts, in the site image that two of them name, and in `INSTALL.md`; `make check` compares them.
-2. Merge, and push the tag: `git tag catalog-v0.1.0 && git push origin catalog-v0.1.0`.
-3. Run `gh workflow run publish.yml --ref main -f version=v0.1.0`. It builds the image for amd64 and arm64, publishes it, the catalog, and the charts, and signs each of them.
+2. Merge, and push the tag: `git tag catalog-v0.1.1 && git push origin catalog-v0.1.1`.
+3. Run `gh workflow run publish.yml --ref main -f version=v0.1.1`. It builds the image for amd64 and arm64, publishes it, the catalog, and the charts, and signs each of them.
 4. After the first release, make the new packages public: `site`, `catalog`, and the five under `charts/`.
 
 GitHub Pages hold two things: the signed price list of packages, which `release.yaml` writes, and the handbook with the labs. A deployment replaces the whole site, so each of `release.yaml` and `pages.yml` deploys both.

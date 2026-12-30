@@ -47,12 +47,14 @@
       "description": "Ingress class for the names. Empty means the tenant's own."
     },
     "artifactPrefix": {
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
       "type": "string",
       "minLength": 1,
       "default": "assnetes-apps-default",
       "description": "Common prefix of the artifact names of this repository. It changes only if the repository is connected under another name."
     },
     "artifactNamespace": {
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
       "type": "string",
       "minLength": 1,
       "default": "cozy-system",
