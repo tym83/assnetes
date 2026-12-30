@@ -91,7 +91,7 @@ type tables map[string][]*unstructured.Unstructured
 func (t tables) Table(kind string) ([]bsl.Value, error) {
 	k, ok := perevod.LookupKind(kind)
 	if !ok {
-		return nil, fmt.Errorf("Ошибка в тексте запроса: таблицы «%s» нет", kind)
+		return nil, fmt.Errorf("Ошибка в тексте запроса: таблицы «%s» нет", kind) //nolint:staticcheck // as 1C words it, and pkg/zapros
 	}
 	var rows []bsl.Value
 	for _, u := range t[k.Kind] {

@@ -61,13 +61,13 @@ func NewRunner(ob *Obrabotka, mgr manager.Manager) (*Runner, error) {
 	if err != nil {
 		return nil, err
 	}
-	return newRunner(ob, mgr.GetLogger(), &Cluster{
+	return runnerOn(ob, mgr.GetLogger(), &Cluster{
 		c: mgr.GetClient(), mapper: mgr.GetRESTMapper(), typed: typed, config: mgr.GetConfig(),
 		recorder: mgr.GetEventRecorder(ob.Name),
 	})
 }
 
-func newRunner(ob *Obrabotka, log logr.Logger, cluster *Cluster) (*Runner, error) {
+func runnerOn(ob *Obrabotka, log logr.Logger, cluster *Cluster) (*Runner, error) {
 	cluster.manager = "obrabotka-" + perevod.Translit(ob.Name)
 	r := &Runner{ob: ob, log: log.WithValues("обработка", ob.Name), cluster: cluster}
 	it := bsl.New()

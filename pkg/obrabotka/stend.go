@@ -21,7 +21,7 @@ type Stend struct{ r *Runner }
 
 // NewStend loads the module of an обработка onto a client.
 func NewStend(ob *Obrabotka, c client.Client, mapper meta.RESTMapper) (*Stend, error) {
-	r, err := newRunner(ob, logr.Discard(), &Cluster{c: c, mapper: mapper})
+	r, err := runnerOn(ob, logr.Discard(), &Cluster{c: c, mapper: mapper})
 	if err != nil {
 		return nil, err
 	}

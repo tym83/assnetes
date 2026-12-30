@@ -110,7 +110,7 @@ func Load(dir string) (*Obrabotka, error) {
 func Parse(name, src string) (*Obrabotka, error) {
 	mod, err := bsl.Compile(name, src)
 	if err != nil {
-		return nil, err
+		return nil, err //nolint:wrapcheck // it names the module and the line already
 	}
 	ob := &Obrabotka{Name: name, Module: mod}
 	if err := ob.declare(); err != nil {

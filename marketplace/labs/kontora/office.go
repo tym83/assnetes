@@ -34,10 +34,19 @@ import (
 var officeBooks string
 
 const (
-	department = "buhgalteriya" // «Бухгалтерия», where the ledger is
-	ledgerName = "osnovnaya"    // «Основная»
-	chief      = "tamara.petrovna"
-	today      = "2026-11-02"
+	department    = "buhgalteriya" // «Бухгалтерия», where the ledger is
+	shopNamespace = "romashka"     // «Ромашка», which the ledger describes
+	ledgerName    = "osnovnaya"    // «Основная»
+	chief         = "tamara.petrovna"
+	today         = "2026-11-02"
+
+	firstNode  = "sklad-1"
+	secondNode = "sklad-2"
+
+	nameField = "name"
+	specField = "spec"
+
+	signatureLab = "signature"
 )
 
 var (
@@ -75,7 +84,7 @@ type officeAnswer struct {
 	Meaning string        `json:"meaning"`
 	Journal []journalLine `json:"journal"`
 	Closed  string        `json:"closed"`
-	Shop    string        `json:"shop"`
+	Shop    string        `json:"shopNamespace"`
 	Agrees  bool          `json:"agrees"`
 	Missing string        `json:"missing"`
 }
@@ -104,7 +113,7 @@ func newOffice(lab string) (*office, error) {
 			continue
 		}
 		// The lab about signatures starts after the first operation.
-		if lab == "signature" && u.GetName() != "bp-000001" {
+		if lab == signatureLab && u.GetName() != "bp-000001" {
 			continue
 		}
 		if refusal, err := o.post("dimon", u); err != nil || refusal != "" {
@@ -165,8 +174,8 @@ func (o *office) post(user string, u *unstructured.Unstructured) (string, error)
 	if u.GetNamespace() == "" {
 		u.SetNamespace(department)
 	}
-	if author, _, _ := unstructured.NestedString(u.Object, "spec", "Автор"); author == "" {
-		if err := unstructured.SetNestedField(u.Object, user, "spec", "Автор"); err != nil {
+	if author, _, _ := unstructured.NestedString(u.Object, specField, "Автор"); author == "" {
+		if err := unstructured.SetNestedField(u.Object, user, specField, "Автор"); err != nil {
 			return "", fmt.Errorf("sign the operation: %w", err)
 		}
 	}
@@ -184,7 +193,7 @@ func (o *office) post(user string, u *unstructured.Unstructured) (string, error)
 		return "", err
 	}
 	changed := old.DeepCopy()
-	changed.Object["spec"] = u.Object["spec"]
+	changed.Object[specField] = u.Object[specField]
 	return o.write(user, changed, old)
 }
 
@@ -198,7 +207,7 @@ func (o *office) change(user string, kind schema.GroupVersionKind, name, field, 
 		return "", err
 	}
 	u := old.DeepCopy()
-	if err := unstructured.SetNestedField(u.Object, value, "spec", field); err != nil {
+	if err := unstructured.SetNestedField(u.Object, value, specField, field); err != nil {
 		return "", fmt.Errorf("change %s: %w", name, err)
 	}
 	return o.write(user, u, old)
@@ -221,7 +230,7 @@ func (o *office) reverse(user, name string) (string, error) {
 		return "", err
 	}
 	title := displayName(old)
-	entries, found, _ := unstructured.NestedSlice(old.Object, "spec", "Проводки")
+	entries, found, _ := unstructured.NestedSlice(old.Object, specField, "Проводки")
 	if !found {
 		entries = []any{} // an operation with a document only
 	}
@@ -234,8 +243,8 @@ func (o *office) reverse(user, name string) (string, error) {
 			entry["Сумма"] = -n
 		}
 	}
-	u := &unstructured.Unstructured{Object: map[string]any{"spec": map[string]any{
-		"Книга": "Основная", "Дата": today, "Содержание": "Сторно: " + text(old, "spec", "Содержание"),
+	u := &unstructured.Unstructured{Object: map[string]any{specField: map[string]any{
+		"Книга": "Основная", "Дата": today, "Содержание": "Сторно: " + text(old, specField, "Содержание"),
 		"Проводки": entries, "Сторнирует": title,
 	}}}
 	u.SetGroupVersionKind(operationKind)
@@ -344,7 +353,7 @@ func (o *office) show(refusal string) (*officeAnswer, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &officeAnswer{Refusal: refusal, Meaning: meaning(refusal), Closed: text(ledger, "spec", "ДатаЗапрета")}
+	a := &officeAnswer{Refusal: refusal, Meaning: meaning(refusal), Closed: text(ledger, specField, "ДатаЗапрета")}
 	a.Agrees, _, _ = unstructured.NestedBool(ledger.Object, "status", "Сошлось")
 	list := &unstructured.UnstructuredList{}
 	list.SetGroupVersionKind(operationKind.GroupVersion().WithKind("OperationList"))
@@ -357,7 +366,7 @@ func (o *office) show(refusal string) (*officeAnswer, error) {
 	slices.SortStableFunc(a.Journal, func(x, y journalLine) int { return strings.Compare(x.Date+x.Name, y.Date+y.Name) })
 
 	web := &appsv1.Deployment{}
-	if u, err := o.get(deployment, "romashka", "vitrina"); err == nil {
+	if u, err := o.get(deployment, shopNamespace, "vitrina"); err == nil {
 		if a.Shop, err = toYAML(u); err != nil {
 			return nil, err
 		}
@@ -365,7 +374,7 @@ func (o *office) show(refusal string) (*officeAnswer, error) {
 			return nil, fmt.Errorf("read the deployment: %w", err)
 		}
 	}
-	if o.lab == "signature" {
+	if o.lab == signatureLab {
 		a.Missing = missingSignature(a, web)
 	} else if a.Missing = missingReversal(a, web); a.Missing == "" {
 		a.Missing, err = o.missingClosing()
@@ -375,13 +384,13 @@ func (o *office) show(refusal string) (*officeAnswer, error) {
 
 func line(u *unstructured.Unstructured) journalLine {
 	l := journalLine{
-		ID: u.GetName(), Name: displayName(u), Date: text(u, "spec", "Дата"), Content: text(u, "spec", "Содержание"),
-		Author: text(u, "spec", "Автор"), Signer: text(u, "spec", "Утвердил"),
-		Document: text(u, "spec", "Первичка") != "", Reason: meaning(text(u, "status", "Причина")),
+		ID: u.GetName(), Name: displayName(u), Date: text(u, specField, "Дата"), Content: text(u, specField, "Содержание"),
+		Author: text(u, specField, "Автор"), Signer: text(u, specField, "Утвердил"),
+		Document: text(u, specField, "Первичка") != "", Reason: meaning(text(u, "status", "Причина")),
 		Reversed: text(u, "status", "СторнированаОперацией"),
 	}
 	l.Accepted, _, _ = unstructured.NestedBool(u.Object, "status", "Учтена")
-	entries, _, _ := unstructured.NestedSlice(u.Object, "spec", "Проводки")
+	entries, _, _ := unstructured.NestedSlice(u.Object, specField, "Проводки")
 	for _, e := range entries {
 		entry, _ := e.(map[string]any)
 		l.Entries = append(l.Entries, fmt.Sprintf("Dr %v Cr %v %v", entry["Дт"], entry["Кт"], entry["Сумма"]))
@@ -429,7 +438,7 @@ func missingSignature(a *officeAnswer, web *appsv1.Deployment) string {
 		return m
 	}
 	if n := replicas(web); n != 5 {
-		return fmt.Sprintf("The shop window runs %d replicas by the books, and it should run 5.", n)
+		return fmt.Sprintf("The shopNamespace window runs %d replicas by the books, and it should run 5.", n)
 	}
 	return ""
 }
@@ -439,10 +448,10 @@ func missingReversal(a *officeAnswer, web *appsv1.Deployment) string {
 		return m
 	}
 	if got := image(web); got != "nginx:1.29-alpine" {
-		return fmt.Sprintf("The shop window still runs the image %s.", got)
+		return fmt.Sprintf("The shopNamespace window still runs the image %s.", got)
 	}
 	if n := replicas(web); n != 5 {
-		return fmt.Sprintf("The shop window runs %d replicas, and the sale needs 5: the wrong operation was reversed.", n)
+		return fmt.Sprintf("The shopNamespace window runs %d replicas, and the sale needs 5: the wrong operation was reversed.", n)
 	}
 	return ""
 }
@@ -450,7 +459,7 @@ func missingReversal(a *officeAnswer, web *appsv1.Deployment) string {
 // missingClosing tries to write into October, as a check of the closed period.
 func (o *office) missingClosing() (string, error) {
 	for _, date := range []string{"2026-10-31", today} {
-		u := &unstructured.Unstructured{Object: map[string]any{"spec": map[string]any{
+		u := &unstructured.Unstructured{Object: map[string]any{specField: map[string]any{
 			"Книга": "Основная", "Дата": date, "Содержание": "Задним числом", "Автор": "dimon",
 			"Проводки": []any{map[string]any{"Дт": "01/Витрина", "Кт": "80", "Сумма": int64(1)}},
 		}}}

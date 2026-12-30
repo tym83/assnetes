@@ -34,7 +34,7 @@ func (l *labs) answer(in string) (string, error) {
 		out, err = restarts(r.File)
 	case "check":
 		out, err = inspector(r.File)
-	case "signature", "reversal":
+	case signatureLab, "reversal":
 		out, err = l.office(r)
 	default:
 		err = fmt.Errorf("there is no lab %q", r.Lab)

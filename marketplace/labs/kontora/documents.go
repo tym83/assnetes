@@ -49,7 +49,7 @@ func missingInShop(objects []*unstructured.Unstructured) string {
 	var web *appsv1.Deployment
 	var service *corev1.Service
 	for _, o := range objects {
-		if o.GetNamespace() != "romashka" || o.GetName() != "vitrina" {
+		if o.GetNamespace() != shopNamespace || o.GetName() != "vitrina" {
 			return fmt.Sprintf("The %s %q is not «Витрина» in the namespace «Ромашка».", o.GetKind(), o.GetName())
 		}
 		var typed any
@@ -61,7 +61,7 @@ func missingInShop(objects []*unstructured.Unstructured) string {
 			service = &corev1.Service{}
 			typed = service
 		default:
-			return "The shop needs a Deployment and a Service, and there is a " + o.GetKind() + "."
+			return "The shopNamespace needs a Deployment and a Service, and there is a " + o.GetKind() + "."
 		}
 		// Strictly: the API server would drop a field it does not know.
 		if err := runtime.DefaultUnstructuredConverter.FromUnstructuredWithValidation(o.Object, typed, true); err != nil {
@@ -107,14 +107,14 @@ var podRows = []struct {
 	namespace, name, node string
 	restarts              int64
 }{
-	{"romashka", "vitrina-7c9d-2xk4p", "sklad-1", 4},
-	{"romashka", "vitrina-7c9d-9qw8s", "sklad-2", 3},
-	{"romashka", "korzina-5f6b-m2n7c", "sklad-2", 0},
-	{"buhgalteriya", "zarplata-6d5c-h8j2k", "sklad-1", 12},
-	{"buhgalteriya", "otchyoty-84bb-t5v6b", "sklad-1", 1},
-	{"sklad", "ostatki-9a7e-p3r5t", "sklad-2", 0},
-	{"sklad", "priyomka-4c3d-z7x9v", "sklad-1", 0},
-	{"kadry", "tabel-2b1a-w4e6r", "sklad-2", 5},
+	{shopNamespace, "vitrina-7c9d-2xk4p", firstNode, 4},
+	{shopNamespace, "vitrina-7c9d-9qw8s", secondNode, 3},
+	{shopNamespace, "korzina-5f6b-m2n7c", secondNode, 0},
+	{department, "zarplata-6d5c-h8j2k", firstNode, 12},
+	{department, "otchyoty-84bb-t5v6b", firstNode, 1},
+	{"sklad", "ostatki-9a7e-p3r5t", secondNode, 0},
+	{"sklad", "priyomka-4c3d-z7x9v", firstNode, 0},
+	{"kadry", "tabel-2b1a-w4e6r", secondNode, 5},
 }
 
 func podTable() tables {
@@ -122,10 +122,10 @@ func podTable() tables {
 	for _, p := range podRows {
 		t["Pod"] = append(t["Pod"], &unstructured.Unstructured{Object: map[string]any{
 			"apiVersion": "v1", "kind": "Pod",
-			"metadata": map[string]any{"name": p.name, "namespace": p.namespace},
-			"spec":     map[string]any{"nodeName": p.node, "containers": []any{map[string]any{"name": "app"}}},
+			"metadata": map[string]any{nameField: p.name, "namespace": p.namespace},
+			specField:  map[string]any{"nodeName": p.node, "containers": []any{map[string]any{nameField: "app"}}},
 			"status": map[string]any{"phase": "Running", "containerStatuses": []any{
-				map[string]any{"name": "app", "restartCount": p.restarts},
+				map[string]any{nameField: "app", "restartCount": p.restarts},
 			}},
 		}})
 	}
@@ -154,7 +154,7 @@ func restarts(text string) (*queryAnswer, error) {
 }
 
 func missingInQuery(a *queryAnswer) string {
-	want := [][]string{{"buhgalteriya", "13"}, {"romashka", "7"}, {"kadry", "5"}}
+	want := [][]string{{department, "13"}, {shopNamespace, "7"}, {"kadry", "5"}}
 	if len(a.Columns) != 2 {
 		return "The report has two columns: the namespace and its restarts."
 	}
