@@ -61,7 +61,7 @@ func missingInShop(objects []*unstructured.Unstructured) string {
 			service = &corev1.Service{}
 			typed = service
 		default:
-			return "The shopNamespace needs a Deployment and a Service, and there is a " + o.GetKind() + "."
+			return "The shop needs a Deployment and a Service, and there is a " + o.GetKind() + "."
 		}
 		// Strictly: the API server would drop a field it does not know.
 		if err := runtime.DefaultUnstructuredConverter.FromUnstructuredWithValidation(o.Object, typed, true); err != nil {

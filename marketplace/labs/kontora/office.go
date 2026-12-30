@@ -84,7 +84,7 @@ type officeAnswer struct {
 	Meaning string        `json:"meaning"`
 	Journal []journalLine `json:"journal"`
 	Closed  string        `json:"closed"`
-	Shop    string        `json:"shopNamespace"`
+	Shop    string        `json:"shop"`
 	Agrees  bool          `json:"agrees"`
 	Missing string        `json:"missing"`
 }
@@ -438,7 +438,7 @@ func missingSignature(a *officeAnswer, web *appsv1.Deployment) string {
 		return m
 	}
 	if n := replicas(web); n != 5 {
-		return fmt.Sprintf("The shopNamespace window runs %d replicas by the books, and it should run 5.", n)
+		return fmt.Sprintf("The shop window runs %d replicas by the books, and it should run 5.", n)
 	}
 	return ""
 }
@@ -448,10 +448,10 @@ func missingReversal(a *officeAnswer, web *appsv1.Deployment) string {
 		return m
 	}
 	if got := image(web); got != "nginx:1.29-alpine" {
-		return fmt.Sprintf("The shopNamespace window still runs the image %s.", got)
+		return fmt.Sprintf("The shop window still runs the image %s.", got)
 	}
 	if n := replicas(web); n != 5 {
-		return fmt.Sprintf("The shopNamespace window runs %d replicas, and the sale needs 5: the wrong operation was reversed.", n)
+		return fmt.Sprintf("The shop window runs %d replicas, and the sale needs 5: the wrong operation was reversed.", n)
 	}
 	return ""
 }
