@@ -137,7 +137,7 @@ They are then at http://127.0.0.1:8080/lab/. `AssnetesWorkbench` orders the oper
 
 To update, the administrator runs `cozypkg tap` with the new version. Orders are updated by themselves.
 
-Before you remove the operators, delete the namespaces of your ledgers, because Flux has to be there to clean up after them. Then remove the order in the dashboard, or with
+Before you remove the operators, delete the namespaces of your ledgers, because Flux has to be there to clean up after them. Delete a production calendar as well, or on a holiday it refuses the removal. Then remove the order in the dashboard, or with
 
 ```bash
 kubectl -n tenant-example delete assnetes.apps.cozystack.io demo
@@ -287,13 +287,13 @@ The release also has `1sctl-windows-amd64.exe`. `1sctl` uses the current context
 
 If it answers "Flux не установлен", the cluster has no Flux 2.7 or later. Install `assnetes-flux`; in Cozystack, turn `flux` on.
 
-**Everything is refused with "Изменения запрещены производственным календарём".** Somebody made a production calendar, and today it allows no changes: it is a weekend, a holiday, lunchtime, or the last days before the New Year or May holidays. Helm is refused as well, so upgrades fail. To make one change, write a memo with the reason on the namespace or on the object:
+**Everything is refused with "Изменения запрещены производственным календарём".** Somebody made a production calendar, and today it allows no changes: it is a weekend, a holiday, lunchtime, or the last days before the New Year or May holidays. Helm and Cozystack are refused as well: an update of the order waits, and so does its removal. To make one change, write a memo with the reason on the namespace or on the object:
 
 ```bash
 kubectl annotate namespace my-namespace 'xn--80ajopdiccfkc.xn--90a0bg/sluzhebnaya-zapiska=the client is waiting'
 ```
 
-To lift the freeze, delete the calendar, which is always allowed:
+To lift the freeze, delete the calendar, which is always allowed. Cozystack then tries again by itself within a few minutes:
 
 ```bash
 kubectl delete productioncalendars.xn--80ajopdiccfkc.xn--90a0bg --all
