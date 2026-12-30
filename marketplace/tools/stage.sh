@@ -12,6 +12,10 @@ out="${1:?say where the copy goes}"
 tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tree="${out}/assnetes"
 
+case "${SITE_IMAGE:-:}" in
+  *:*) ;;
+  *) echo "SITE_IMAGE is ${SITE_IMAGE}, without a version or a digest" >&2; exit 1 ;;
+esac
 [ ! -e "${tree}" ] || { echo "${tree} exists already" >&2; exit 1; }
 mkdir -p "${out}"
 cp -RL "${tools}/../repos/assnetes" "${tree}"
