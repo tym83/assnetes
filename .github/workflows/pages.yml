@@ -1,0 +1,79 @@
+name: pages
+
+# The handbook and the labs on GitHub Pages: the same site as in the image
+# the catalog installs. The signed price list of packages is on the same Pages.
+# release.yaml writes it, and a deployment replaces the whole site, so this
+# workflow carries the published price list over, and release.yaml builds the
+# handbook and the labs again.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.md"
+      - docs/**
+      - marketplace/**
+      - pkg/**
+      - obrabotki/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned by commit; the comment names the release.
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            marketplace/site/go.sum
+      - name: Build
+        run: marketplace/labs/build.sh all
+      - name: Test
+        run: marketplace/labs/tests/run.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: _output/site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Not while a release is writing a new price list.
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      # Without the price list nothing is deployed.
+      - name: Carry the price list over
+        run: |
+          for file in index.yaml index.pub; do
+            curl -fsSL --retry 3 -o "site/${file}" "https://tym83.github.io/assnetes/${file}"
+          done
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
