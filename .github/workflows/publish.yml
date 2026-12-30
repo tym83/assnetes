@@ -90,7 +90,10 @@ jobs:
         run: |
           docker run --rm --entrypoint sh "${SITE_IMAGE}@${DIGEST}" -c \
             'cd /usr/share/nginx/html && ls -l handbook/index.html lab/index.html lab/kontora.wasm.gz'
+      # Signatures of cosign 3 are invisible to cosign 2; these are read by both.
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v2.6.1
       - name: Sign
         env:
           DIGEST: ${{ steps.image.outputs.digest }}
@@ -130,7 +133,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Signatures of cosign 3 are invisible to cosign 2; these are read by both.
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v2.6.1
       - name: Publish and sign
         run: |
           "${RUNNER_TEMP}/bin/cozypkg" push "oci://${CATALOG}:${VERSION}" --path "${RUNNER_TEMP}/catalog/assnetes" \
