@@ -18,8 +18,8 @@ Assnetes contains no software of 1C Company. The 1C demo runs a stand-in that an
 
 ### What you need
 
-- Cozystack 1.7.0 or later, the first release whose `cozypkg` can connect a repository.
-- For connecting it, administrator access to the Cozystack cluster, and the command `flux`, which `cozypkg` calls. The [Flux documentation](https://fluxcd.io/flux/installation/#install-the-flux-cli) says how to install it. For ordering, access to a tenant.
+- Cozystack 1.7.1 or later, the first release whose `cozypkg` checks the signature of a repository.
+- For connecting it, administrator access to the Cozystack cluster, and the command `flux`, which `cozypkg` calls. The [Flux documentation](https://fluxcd.io/flux/installation/#install-the-flux-cli) says how to install it. For ordering, the kubeconfig of a tenant or the role `super-admin` in it. The role `admin` covers only the applications that come with Cozystack.
 - In the same tenant, a cluster made by Cozystack's Kubernetes application. The operators are its administrators, so take a cluster of your own.
 - In that cluster, about half a CPU and 1 GiB of memory for the operators, Flux, and CloudNativePG. The 1C demo asks for another 0.5 CPU and 1.5 GiB, and for four volumes of the default StorageClass.
 
@@ -78,6 +78,13 @@ The applications are there when this lists four:
 kubectl get applicationdefinitions | grep assnetes
 ```
 
+The API server of Cozystack then restarts to learn the new kinds, which takes up to three minutes. Until it is done, an order can fail with `no matches for kind`. Wait for it:
+
+```bash
+until kubectl api-resources --api-group=apps.cozystack.io 2>/dev/null | grep assnetes; do sleep 5; done
+kubectl -n cozy-system rollout status deployment/cozystack-api
+```
+
 ### Tenant: order the operators
 
 In the dashboard, open **Kubernetes Distributions** in the catalog, choose **Assnetes**, give it a name, and write the name of your Kubernetes cluster into `cluster`. Turn on `demo` to see 1C:Accounting on the stand-in.
@@ -130,6 +137,8 @@ spec:
 ```bash
 kubectl -n tenant-example port-forward service/assnetes-lab-demo 8080:80
 ```
+
+Forwarding a port, here and below, takes the rights of a platform administrator: the roles of a tenant do not include it.
 
 They are then at http://127.0.0.1:8080/lab/. `AssnetesWorkbench` orders the operators with the demo, the handbook, and the labs at once, and takes the name of the cluster in `cluster`.
 
