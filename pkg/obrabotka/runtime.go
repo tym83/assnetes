@@ -61,11 +61,15 @@ func NewRunner(ob *Obrabotka, mgr manager.Manager) (*Runner, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Runner{ob: ob, log: mgr.GetLogger().WithValues("обработка", ob.Name)}
-	r.cluster = &Cluster{
+	return runnerOn(ob, mgr.GetLogger(), &Cluster{
 		c: mgr.GetClient(), mapper: mgr.GetRESTMapper(), typed: typed, config: mgr.GetConfig(),
-		recorder: mgr.GetEventRecorder(ob.Name), manager: "obrabotka-" + perevod.Translit(ob.Name),
-	}
+		recorder: mgr.GetEventRecorder(ob.Name),
+	})
+}
+
+func runnerOn(ob *Obrabotka, log logr.Logger, cluster *Cluster) (*Runner, error) {
+	cluster.manager = "obrabotka-" + perevod.Translit(ob.Name)
+	r := &Runner{ob: ob, log: log.WithValues("обработка", ob.Name), cluster: cluster}
 	it := bsl.New()
 	it.MaxSteps = MaxSteps
 	it.Message = func(s string) {

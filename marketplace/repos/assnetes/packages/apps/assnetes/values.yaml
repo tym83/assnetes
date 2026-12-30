@@ -1,0 +1,45 @@
+##
+## @section Cluster
+##
+
+## @param {string} cluster - Name of a Kubernetes cluster in this tenant, as the dashboard shows it. A cluster takes one Assnetes. Required.
+cluster: ""
+
+##
+## @section Operators
+##
+
+## @param {bool} office=true - Install the six general operators: BukhOps ledgers, the production calendar, currency rates, the closing date, deletion marks and reconciliation acts.
+office: true
+
+## @param {bool} flux=true - Install the two controllers of Flux that apply the statements of BukhOps ledgers. Turn it off if the cluster has Flux 2.7 or later, and see the README for the feature gate it needs.
+flux: true
+
+## @param {bool} enterprise=true - Install the operator of 1C:Enterprise server clusters, infobases and publications.
+enterprise: true
+
+## @param {bool} postgres=true - Install CloudNativePG, which the operator of 1C:Enterprise needs. Turn it off if the cluster has it.
+postgres: true
+
+## @param {bool} bitrix=false - Install the operator of 1C-Bitrix sites.
+bitrix: false
+
+## @param {int} replicas=2 - Pods of each operator. One works, the others wait to take over.
+replicas: 2
+
+##
+## @section Demo
+##
+
+## @param {bool} demo=false - Run 1C:Accounting on the stand-in of the platform in the namespace demo-buhgalteriya. It needs no licence from 1C, amd64 nodes and four volumes of the default StorageClass.
+demo: false
+
+##
+## @section Charts of the parts
+##
+
+## @param {string} artifactPrefix=assnetes-apps-default - Common prefix of the artifact names of this repository. It changes only if the repository is connected under another name.
+artifactPrefix: assnetes-apps-default
+
+## @param {string} artifactNamespace=cozy-system - Namespace of the artifacts.
+artifactNamespace: cozy-system

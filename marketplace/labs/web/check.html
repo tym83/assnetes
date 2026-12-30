@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The check · Assnetes labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="check.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>The check</h1>
+<p>An operator of Assnetes is a module too. A procedure under <code lang="ru">&amp;ПроверкаЗаполнения</code> is an admission webhook: the API server asks it before it takes an object. The procedure refuses with <code lang="ru">Отказ = Истина</code> and says why with <code lang="ru">Сообщить()</code>.</p>
+<p><strong>Goal:</strong> somebody answers for every deployment, and nobody takes too much.</p>
+<ol>
+<li>A deployment without the label <code lang="ru">ответственный</code> (the person in charge) is refused.</li>
+<li>A deployment with more than 5 replicas is refused, also when it is changed.</li>
+<li>Every refusal says why. Deletions and other kinds pass.</li>
+</ol>
+<p>“Try the changes” sends six changes past your module.</p>
+<details><summary>Words you need</summary>
+<div class="wide" tabindex="0"><table><tbody>
+<tr><td><code lang="ru">Операции = "Создание, Изменение"</code></td><td>which operations are checked: create and update</td></tr>
+<tr><td><code lang="ru">Объект.Метаданные.Метки.Получить(Ключ)</code></td><td>the value of a label</td></tr>
+<tr><td><code lang="ru">НЕ ЗначениеЗаполнено(Значение)</code></td><td>the value is empty</td></tr>
+<tr><td><code lang="ru">Если … Тогда … ИначеЕсли … Тогда … КонецЕсли;</code></td><td>if … then … else if … then … end</td></tr>
+<tr><td><code lang="ru">Отказ = Истина;</code></td><td>refuse</td></tr>
+<tr><td><code lang="ru">Сообщить("…");</code></td><td>tell the user</td></tr>
+</tbody></table></div>
+</details>
+<label for="file">The module</label>
+<textarea id="file" lang="ru" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><button type="button" id="try" data-wait disabled>Try the changes</button><button type="button" id="reset" data-wait disabled>Start over</button></div>
+<div id="result" aria-live="polite"></div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="signature.html">Next: The second signature</a></p>
+</main>
+</body>
+</html>

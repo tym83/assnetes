@@ -27,6 +27,10 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # pages.yml deploys the same site.
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -73,6 +77,9 @@ jobs:
           curl -fsSL -o /dev/null "${BASE_INDEX}" && merge=(--merge "${BASE_INDEX}")
           kubepkg repo index "${dist}" "${merge[@]}" --sign-key-env KUBEPKG_SIGNING_KEY -o _site/index.yaml
           cp keys/index.pub _site/index.pub
+      # A deployment replaces the whole site, and pages.yml keeps these there.
+      - name: The handbook and the labs, beside the price list
+        run: OUT="${PWD}/_site" marketplace/labs/build.sh all
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

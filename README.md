@@ -15,6 +15,10 @@ It is a joke that works: the API server, etcd and every controller are real, and
 
 > Assnetes is an unofficial parody. It is not made, endorsed or supported by 1C Company. «1С», «1С:Предприятие» and the names of 1C products are trademarks of 1C Company; Assnetes ships none of its software: you bring your own distribution of the platform and its license.
 
+## Install
+
+The operators go into a Kubernetes cluster you already have, from the catalog of [Cozystack](https://cozystack.io) or with Helm. [INSTALL.md](INSTALL.md) has the commands for both, for kind on your own computer, and for `1сctl`. With them come this documentation as a site, and five exercises in the browser.
+
 ## A manifest
 
 ```bsl

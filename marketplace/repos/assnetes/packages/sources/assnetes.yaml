@@ -1,0 +1,45 @@
+# The Assnetes catalog repository: the operators for a cluster you already
+# have, the handbook, the labs, and a workbench that orders them together. One
+# OCI artifact with one tag, because the parts are built and tested together.
+#
+# There is one variant. An artifact is named <source>-<variant>-<component>,
+# and the ApplicationDefinitions refer to these names.
+apiVersion: cozystack.io/v1alpha1
+kind: PackageSource
+metadata:
+  name: assnetes.apps
+spec:
+  sourceRef:
+    kind: OCIRepository
+    name: assnetes-apps
+    namespace: cozy-system
+    path: /
+  variants:
+    - name: default
+      dependsOn:
+        # Brings the ApplicationDefinition CRD that assnetes-rd fills.
+        - cozystack.cozystack-engine
+      components:
+        # Without an install block a component is published as an artifact and
+        # not installed: tenants order the applications from the catalog.
+        - name: assnetes
+          path: apps/assnetes
+        # What the application installs into the tenant's cluster.
+        - name: assnetes-cluster
+          path: system/assnetes-cluster
+        - name: assnetes-flux
+          path: system/assnetes-flux
+        - name: assnetes-postgres
+          path: system/assnetes-postgres
+        - name: assnetes-handbook
+          path: apps/assnetes-handbook
+        - name: assnetes-lab
+          path: apps/assnetes-lab
+        - name: assnetes-workbench
+          path: apps/assnetes-workbench
+        # The catalog entries are installed once, for the whole platform.
+        - name: assnetes-rd
+          path: system/assnetes-rd
+          install:
+            namespace: cozy-system
+            releaseName: assnetes-rd

@@ -1,0 +1,21 @@
+{{- $v := .Values }}
+{{- if not $v.cluster }}
+{{- fail "set cluster to the name of a Kubernetes cluster in this tenant" }}
+{{- end }}
+{{- if not (or $v.office $v.enterprise $v.bitrix) }}
+{{- fail "nothing to install: turn on office, enterprise or bitrix" }}
+{{- end }}
+{{- if and $v.demo (not $v.enterprise) }}
+{{- fail "the demo needs the operator of 1C:Enterprise; set enterprise to true" }}
+{{- end }}
+{{- $needs := list }}
+{{- if and $v.office $v.flux }}
+{{- $needs = append $needs "flux" }}
+{{ include "assnetes.release" (dict "root" $ "part" "flux" "namespace" "flux-system" "values" dict "needs" list) }}
+{{- end }}
+{{- if and $v.enterprise $v.postgres }}
+{{- $needs = append $needs "postgres" }}
+{{ include "assnetes.release" (dict "root" $ "part" "postgres" "namespace" "cnpg-system" "values" dict "needs" list) }}
+{{- end }}
+{{ include "assnetes.release" (dict "root" $ "part" "cluster" "namespace" "assnetes-system" "needs" $needs "values"
+     (pick $v "office" "enterprise" "bitrix" "demo" "replicas")) }}

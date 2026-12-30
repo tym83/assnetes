@@ -1,0 +1,9 @@
+apiVersion: v2
+name: assnetes-lab
+description: Six exercises in the browser on the code of Assnetes
+icon: /logos/assnetes-lab.svg
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+annotations:
+  assnetes/start: /lab/

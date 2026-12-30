@@ -1,0 +1,78 @@
+apiVersion: xn--80ajopdiccfkc.xn--90a0bg/v1
+kind: Platform
+metadata:
+  name: demo-zaglushka
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: Демо-заглушка
+spec:
+  Версия: 8.3.27.9999
+  Заглушка: true
+  Образ: STAND-IN-IMAGE
+  ОбразСУБД: POSTGRES-IMAGE
+---
+apiVersion: xn--80ajopdiccfkc.xn--90a0bg/v1
+kind: ServerCluster
+metadata:
+  name: demo
+  namespace: demo-buhgalteriya
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: Демо
+spec:
+  Поставка: Демо-заглушка
+  Центральный:
+    Процессор: 50m
+    Память: 256Mi
+  РабочиеСерверы:
+    Количество: 1
+    Процессор: 50m
+    Память: 256Mi
+  Масштабирование:
+    Включено: true
+    СеансовНаСервер: 2
+    Максимум: 3
+  Лицензии:
+    Режим: community
+    Сеансов: 10
+  СУБД:
+    Объём: 1Gi
+    Процессор: 100m
+    Память: 512Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shablony
+  namespace: demo-buhgalteriya
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: Шаблоны
+data:
+  buhgalteriya-3.0.202.14.cf: |
+    Имя: БухгалтерияПредприятия
+    Синоним: Бухгалтерия предприятия, редакция 3.0
+    Версия: 3.0.202.14
+    Поставщик: Фирма "1С" (заглушка)
+---
+apiVersion: xn--80ajopdiccfkc.xn--90a0bg/v1
+kind: Infobase
+metadata:
+  name: buhgalteriya
+  namespace: demo-buhgalteriya
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: Бухгалтерия
+spec:
+  КластерСерверов: Демо
+  УдалятьБазуДанных: true
+  Шаблон:
+    Справочник: Шаблоны
+    Ключ: buhgalteriya-3.0.202.14.cf
+---
+apiVersion: xn--80ajopdiccfkc.xn--90a0bg/v1
+kind: Publication
+metadata:
+  name: buhgalteriya
+  namespace: demo-buhgalteriya
+  annotations:
+    xn--80ajopdiccfkc.xn--90a0bg/naimenovanie: Бухгалтерия
+spec:
+  ИнформационнаяБаза: Бухгалтерия
+  Адрес: /buh

@@ -38,3 +38,27 @@ jobs:
           for p in linux/amd64 linux/arm64 darwin/arm64 darwin/amd64 windows/amd64; do
             GOOS=${p%/*} GOARCH=${p#*/} CGO_ENABLED=0 go build -o /dev/null ./cmd/1sctl
           done
+
+  marketplace:
+    # The Cozystack catalog: its checks, and every lab solved in a browser.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            marketplace/site/go.sum
+      - run: make -C marketplace check
+      - name: The manifests in the chart are generated from recipes and tools/demo.bsl
+        run: marketplace/tools/gen-cluster.sh && git diff --exit-code marketplace
+      - run: go test ./...
+        working-directory: marketplace/site
+      - name: Validate with Cozystack's own tool
+        run: |
+          marketplace/tools/cozypkg.sh "$RUNNER_TEMP/bin"
+          marketplace/tools/stage.sh "$RUNNER_TEMP/catalog"
+          "$RUNNER_TEMP/bin/cozypkg" validate "$RUNNER_TEMP/catalog/assnetes"
+      - run: make -C marketplace lab-test

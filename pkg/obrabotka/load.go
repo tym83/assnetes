@@ -98,13 +98,25 @@ func Load(dir string) (*Obrabotka, error) {
 	if err != nil {
 		return nil, err
 	}
-	name := filepath.Base(dir)
-	mod, err := bsl.Compile(name, string(src))
+	ob, err := Parse(filepath.Base(dir), string(src))
 	if err != nil {
 		return nil, err
 	}
-	ob := &Obrabotka{Name: name, Dir: dir, Module: mod, CRDs: crds}
-	return ob, ob.declare()
+	ob.Dir, ob.CRDs = dir, crds
+	return ob, nil
+}
+
+// Parse reads an обработка from the text of its module.
+func Parse(name, src string) (*Obrabotka, error) {
+	mod, err := bsl.Compile(name, src)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // it names the module and the line already
+	}
+	ob := &Obrabotka{Name: name, Module: mod}
+	if err := ob.declare(); err != nil {
+		return nil, err
+	}
+	return ob, nil
 }
 
 // declare reads what the module declares in its annotations. Handlers

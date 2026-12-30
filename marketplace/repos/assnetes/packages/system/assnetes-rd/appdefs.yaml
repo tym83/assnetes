@@ -1,0 +1,67 @@
+# What this repository shows in the Cozystack catalog. The schema and the icon
+# of an application are not repeated here: tools/gen-appdefs.py takes them from
+# its chart.
+packageSource: assnetes.apps
+variant: default
+artifactNamespace: cozy-system
+
+apps:
+  - component: assnetes
+    makesReleases: true
+    kind: Assnetes
+    plural: assnetes
+    singular: assnetes
+    dashboard:
+      singular: Assnetes
+      plural: Assnetes
+      category: Kubernetes Distributions
+      description: Operators written in the 1C language, in a Kubernetes cluster you already have
+      icon: logos/assnetes.svg
+      tags: [assnetes, kubernetes, 1c, gitops, research]
+      keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, cluster], [spec, office], [spec, flux], [spec, enterprise], [spec, postgres], [spec, bitrix], [spec, replicas], [spec, demo], [spec, artifactPrefix], [spec, artifactNamespace]]
+
+  - component: assnetes-handbook
+    kind: AssnetesHandbook
+    plural: assneteshandbooks
+    singular: assneteshandbook
+    services: ["{prefix}{{ .name }}"]
+    ingresses: ["{prefix}{{ .name }}"]
+    dashboard:
+      singular: Assnetes Handbook
+      plural: Assnetes Handbooks
+      category: Kubernetes Distributions
+      description: The documentation of Assnetes, BukhOps and this catalog
+      icon: logos/assnetes-handbook.svg
+      tags: [assnetes, kubernetes, documentation, research]
+      keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, replicas], [spec, host], [spec, tls], [spec, ingressClassName], [spec, image]]
+
+  - component: assnetes-lab
+    kind: AssnetesLab
+    plural: assneteslabs
+    singular: assneteslab
+    services: ["{prefix}{{ .name }}"]
+    ingresses: ["{prefix}{{ .name }}"]
+    dashboard:
+      singular: Assnetes Lab
+      plural: Assnetes Labs
+      category: Kubernetes Distributions
+      description: Five exercises in the browser on the code of Assnetes
+      icon: logos/assnetes-lab.svg
+      tags: [assnetes, kubernetes, education, 1c]
+      keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, replicas], [spec, host], [spec, tls], [spec, ingressClassName], [spec, image]]
+
+  - component: assnetes-workbench
+    makesReleases: true
+    kind: AssnetesWorkbench
+    plural: assnetesworkbenches
+    singular: assnetesworkbench
+    services: ["{prefix}{{ .name }}-handbook", "{prefix}{{ .name }}-lab"]
+    ingresses: ["{prefix}{{ .name }}-handbook", "{prefix}{{ .name }}-lab"]
+    dashboard:
+      singular: Assnetes Workbench
+      plural: Assnetes Workbenches
+      category: Kubernetes Distributions
+      description: Assnetes with a running 1C demo, the handbook and the labs, ordered as one application
+      icon: logos/assnetes-workbench.svg
+      tags: [assnetes, kubernetes, 1c, education, research]
+      keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, cluster], [spec, operators], [spec, demo], [spec, handbook], [spec, handbookHost], [spec, lab], [spec, labHost], [spec, ingressClassName], [spec, artifactPrefix], [spec, artifactNamespace]]
