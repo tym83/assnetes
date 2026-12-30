@@ -4,7 +4,8 @@
 Before a release the image with the handbook and the labs is not in a
 registry. sandbox-e2e.sh stores the site as a tar.gz cut into ConfigMaps, and
 this puts it together in the pod, where the image would have it. The chart
-itself is installed as it is. SITE_PARTS is the number of ConfigMaps.
+itself is installed as it is. SITE_PARTS is the number of ConfigMaps, and
+SITE_CPU a lower CPU limit for a namespace whose quota is nearly used up.
 """
 import os
 import re
@@ -24,12 +25,14 @@ for document in documents:
     pod = document["spec"]["template"]["spec"]
     nginx = pod["containers"][0]
     nginx["image"] = base
+    cpu = os.environ.get("SITE_CPU") or nginx["resources"]["limits"]["cpu"]
+    nginx["resources"]["limits"]["cpu"] = cpu
     nginx["volumeMounts"].append({"name": "site", "mountPath": "/usr/share/nginx/html", "readOnly": True})
     pod["initContainers"] = [{
         "name": "site",
         "image": base,
-        "command": ["sh", "-ec", "cat /parts/*/part | tar -xz -C /site; find /site -name '*.wasm' -exec gzip -9 -k {} +"],
-        "resources": {"requests": {"cpu": "10m", "memory": "32Mi"}, "limits": {"cpu": "200m", "memory": "64Mi"}},
+        "command": ["sh", "-ec", "cat /parts/*/part | tar -xz -C /site"],
+        "resources": {"requests": {"cpu": "10m", "memory": "32Mi"}, "limits": {"cpu": cpu, "memory": "64Mi"}},
         "securityContext": nginx["securityContext"],
         "volumeMounts": [{"name": "site", "mountPath": "/site"}]
         + [{"name": p, "mountPath": f"/parts/{p}", "readOnly": True} for p in parts],

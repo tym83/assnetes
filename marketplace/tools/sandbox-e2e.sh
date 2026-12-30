@@ -18,6 +18,7 @@
 #   NAMESPACE   namespace the applications are ordered in (required)
 #   CONTEXT     kubeconfig context (required)
 #   CTL         the 1sctl program, for bukhops (default: 1sctl)
+#   SITE_CPU    a lower CPU limit for the pods of site
 set -euo pipefail
 
 tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -64,7 +65,7 @@ stand() {
 artifacts() {
   local chart name digest image
   say "charts as artifacts"
-  mkdir "${work}/tgz"
+  mkdir -p "${work}/tgz"
   for chart in "$(packages)"/{apps,system}/*; do
     name="$(basename "${chart}")"
     helm package "${chart}" -d "${work}/pack" >/dev/null
@@ -163,7 +164,10 @@ bukhops() {
 site() {
   local app part parts=0
   say "the site as ConfigMaps, in place of the image a release would bring"
-  tar -C "${root}/_output/site" -czf "${work}/site.tar.gz" .
+  cp -r "${root}/_output/site" "${work}/site"
+  # nginx serves the compressed module alone; the image has both.
+  find "${work}/site" -name '*.wasm' -exec gzip -9 {} +
+  tar -C "${work}/site" -czf "${work}/site.tar.gz" .
   mkdir "${work}/parts"
   split -b 700K -d "${work}/site.tar.gz" "${work}/parts/"
   for part in "${work}"/parts/*; do
@@ -202,7 +206,7 @@ remove() {
   echo "removed in $((SECONDS - started)) s"
 }
 
-[ $# -gt 0 ] || { sed -n '2,21s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+[ $# -gt 0 ] || { sed -n '2,22s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 for step in "$@"; do
   case "${step}" in
     stand | artifacts | app | bukhops | site | workbench | remove) "${step}" ;;
