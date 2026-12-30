@@ -199,6 +199,8 @@ kubectl -n romashka wait deployment vitrina --for=jsonpath='{.spec.replicas}'=2 
 1sctl учёт сверка --подразделение Бухгалтерия
 ```
 
+The report is from the ledger's last check. Right after a change it can still show the difference; ask again in a minute.
+
 [BukhOps](docs/bukhops.md) describes the rest: reversals, closed periods, and the balance sheet. To remove the example, delete its namespaces, while Flux is still installed:
 
 ```bash
