@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The second signature · Assnetes labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="signature.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>The second signature</h1>
+<p>With BukhOps a cluster is kept by a ledger. An operation moves amounts between accounts, and the number of replicas is the balance of the account <code lang="ru">01/Витрина</code>. An operation counts after a second person has approved it. Flux then applies what the ledger says.</p>
+<p>In this office <strong>lenochka</strong> and <strong>dimon</strong> are bookkeepers, and <strong>tamara.petrovna</strong> is the chief accountant, the only one who signs. The module of the ledger is the one a cluster runs; the API server and Flux are simulated.</p>
+<p><strong>Goal:</strong> the shop window runs 5 replicas by the books. It has 2 now, so post an operation for 3 more, dated 2026-10-15, from the account 80 (<code lang="ru">Кт</code>, credit) to <code lang="ru">01/Витрина</code> (<code lang="ru">Дт</code>, debit), and get it approved.</p>
+<div class="row"><label for="user">You act as</label>
+<select id="user" data-wait disabled><option>lenochka</option><option>dimon</option><option>tamara.petrovna</option></select></div>
+<p id="answer" role="status"></p>
+<h2>The journal</h2>
+<div id="journal"></div>
+<h2>A new operation</h2>
+<label for="file">The operation</label>
+<textarea id="file" class="short" lang="ru" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><button type="button" id="post" data-wait disabled>Post the operation</button></div>
+<h2>What the cluster runs</h2>
+<pre id="shop" tabindex="0"></pre>
+<div class="row"><button type="button" id="reset" data-wait disabled>Start over</button></div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="reversal.html">Next: The reversal</a></p>
+</main>
+</body>
+</html>

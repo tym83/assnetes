@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The first document · Assnetes labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="manifest.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>The first document</h1>
+<p>A manifest of Assnetes is a module in the 1C language. It makes objects with <code lang="ru">Новый</code>, fills in their fields, and hands them to the cluster with <code lang="ru">Провести()</code>. Kinds, fields and names are translated on the way: <code lang="ru">Развёртывание</code> is a Deployment, and «Витрина» becomes <code>vitrina</code>.</p>
+<p><strong>Goal:</strong> the shop window «Витрина» runs in the namespace «Ромашка» and can be reached.</p>
+<ol>
+<li>Press “Translate” and see which object the cluster would get.</li>
+<li>Give the deployment 3 replicas.</li>
+<li>Add a Service with the name «Витрина» in the same namespace. It has one port, 80, and selects the pods by their label.</li>
+</ol>
+<details><summary>Words you need</summary>
+<div class="wide" tabindex="0"><table><tbody>
+<tr><td><code lang="ru">Новый Услуга(Имя, Подразделение)</code></td><td>a new Service with a name and a namespace</td></tr>
+<tr><td><code lang="ru">Провести(Объект)</code></td><td>send the object to the cluster</td></tr>
+<tr><td><code lang="ru">Спецификация.Реплики</code></td><td>spec.replicas</td></tr>
+<tr><td><code lang="ru">Спецификация.Отбор</code></td><td>spec.selector; a value goes in with Вставить(Ключ, Значение)</td></tr>
+<tr><td><code lang="ru">Спецификация.Порты.Добавить()</code></td><td>a new entry of spec.ports</td></tr>
+<tr><td><code lang="ru">Порт</code></td><td>port</td></tr>
+</tbody></table></div>
+</details>
+<label for="file">The manifest</label>
+<textarea id="file" lang="ru" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><button type="button" id="try" data-wait disabled>Translate</button><button type="button" id="reset" data-wait disabled>Start over</button></div>
+<div id="result" aria-live="polite"></div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="query.html">Next: The report</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The reversal · Assnetes labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="reversal.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>The reversal</h1>
+<p>Operations are never changed or deleted. A mistake is corrected by a reversal, «сторно»: a new operation with the same entries and a minus, which needs a second signature like any other. A period that has been checked is closed, and nothing dated in it is accepted any more.</p>
+<p>In October the shop window grew to 5 replicas for the sale. Then somebody updated its image, and that image does not exist. As before, <strong>lenochka</strong> and <strong>dimon</strong> are bookkeepers, and <strong>tamara.petrovna</strong> signs. Today is 2026-11-02.</p>
+<p><strong>Goal:</strong></p>
+<ol>
+<li>the shop window runs the image <code>nginx:1.29-alpine</code> again, still with 5 replicas;</li>
+<li>October is closed through its last day, and November is open.</li>
+</ol>
+<div class="row"><label for="user">You act as</label>
+<select id="user" data-wait disabled><option>lenochka</option><option>dimon</option><option>tamara.petrovna</option></select>
+<label for="date">Close the period through</label>
+<input id="date" type="text" inputmode="numeric" value="2026-09-30" size="10" data-wait disabled>
+<button type="button" id="close" data-wait disabled>Close</button></div>
+<p id="answer" role="status"></p>
+<h2>The journal</h2>
+<div id="journal"></div>
+<h2>What the cluster runs</h2>
+<pre id="shop" tabindex="0"></pre>
+<div class="row"><button type="button" id="reset" data-wait disabled>Start over</button></div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="./">All labs</a></p>
+</main>
+</body>
+</html>
