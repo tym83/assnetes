@@ -50,7 +50,7 @@ sudo install cozypkg /usr/local/bin/
 Команда `tap` регистрирует репозиторий, а объект `Package` добавляет его приложения в каталог:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/assnetes/catalog:v0.1.0
+cozypkg tap oci://ghcr.io/tym83/assnetes/catalog:v0.1.1
 kubectl apply -f - <<EOF
 apiVersion: cozystack.io/v1alpha1
 kind: Package
@@ -168,9 +168,9 @@ cozypkg untap assnetes.apps
 ### Общие операторы
 
 ```bash
-helm install assnetes-flux oci://ghcr.io/tym83/assnetes/charts/assnetes-flux --version 0.1.0 \
+helm install assnetes-flux oci://ghcr.io/tym83/assnetes/charts/assnetes-flux --version 0.1.1 \
   --namespace flux-system --create-namespace --wait --timeout 5m
-helm install assnetes oci://ghcr.io/tym83/assnetes/charts/assnetes-cluster --version 0.1.0 \
+helm install assnetes oci://ghcr.io/tym83/assnetes/charts/assnetes-cluster --version 0.1.1 \
   --namespace assnetes-system --create-namespace --wait --timeout 5m
 ```
 
@@ -221,9 +221,9 @@ kubectl delete namespace romashka buhgalteriya
 Оператору 1С:Предприятия нужен CloudNativePG, а примеру — ноды amd64 и класс хранения по умолчанию:
 
 ```bash
-helm install assnetes-postgres oci://ghcr.io/tym83/assnetes/charts/assnetes-postgres --version 0.1.0 \
+helm install assnetes-postgres oci://ghcr.io/tym83/assnetes/charts/assnetes-postgres --version 0.1.1 \
   --namespace cnpg-system --create-namespace --wait --timeout 5m
-helm upgrade --install assnetes oci://ghcr.io/tym83/assnetes/charts/assnetes-cluster --version 0.1.0 \
+helm upgrade --install assnetes oci://ghcr.io/tym83/assnetes/charts/assnetes-cluster --version 0.1.1 \
   --namespace assnetes-system --create-namespace --set enterprise=true --set demo=true --wait --timeout 5m
 kubectl -n demo-buhgalteriya wait infobases.xn--80ajopdiccfkc.xn--90a0bg buhgalteriya --for=jsonpath='{.status.Фаза}'=Работает --timeout=10m
 kubectl -n demo-buhgalteriya wait deployment buhgalteriya --for=create --timeout=2m
@@ -236,9 +236,9 @@ kubectl -n demo-buhgalteriya port-forward service/buhgalteriya 8080:8080
 ### Документация и упражнения
 
 ```bash
-helm install assnetes-handbook oci://ghcr.io/tym83/assnetes/charts/assnetes-handbook --version 0.1.0 \
+helm install assnetes-handbook oci://ghcr.io/tym83/assnetes/charts/assnetes-handbook --version 0.1.1 \
   --namespace assnetes-docs --create-namespace --wait
-helm install assnetes-lab oci://ghcr.io/tym83/assnetes/charts/assnetes-lab --version 0.1.0 \
+helm install assnetes-lab oci://ghcr.io/tym83/assnetes/charts/assnetes-lab --version 0.1.1 \
   --namespace assnetes-docs --wait
 kubectl -n assnetes-docs port-forward service/assnetes-lab 8080:80
 ```

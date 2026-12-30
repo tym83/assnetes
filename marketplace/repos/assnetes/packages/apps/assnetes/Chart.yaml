@@ -3,5 +3,5 @@ name: assnetes
 description: Operators written in the 1C language, in a Kubernetes cluster you already have
 icon: /logos/assnetes.svg
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "0.3.0"

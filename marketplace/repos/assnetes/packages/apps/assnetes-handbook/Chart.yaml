@@ -3,7 +3,7 @@ name: assnetes-handbook
 description: The documentation of Assnetes, BukhOps and this catalog
 icon: /logos/assnetes-handbook.svg
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.1.1
+appVersion: "0.1.1"
 annotations:
   assnetes/start: /handbook/

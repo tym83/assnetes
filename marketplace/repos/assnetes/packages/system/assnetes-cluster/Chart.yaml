@@ -2,7 +2,7 @@ apiVersion: v2
 name: assnetes-cluster
 description: The operators of Assnetes for a Kubernetes cluster, and a demo of 1C:Accounting on a stand-in
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "0.3.0"
 # Validating policies of the operators are admission webhooks with match conditions.
 kubeVersion: ">=1.30.0-0"

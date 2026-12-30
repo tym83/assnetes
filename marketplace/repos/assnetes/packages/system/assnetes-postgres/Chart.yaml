@@ -2,7 +2,7 @@ apiVersion: v2
 name: assnetes-postgres
 description: CloudNativePG, which runs the databases of 1C server clusters
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "1.31.0" # charts/ comes from tools/vendor.py
 dependencies:
   - name: cloudnative-pg

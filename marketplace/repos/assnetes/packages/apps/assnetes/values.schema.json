@@ -49,12 +49,14 @@
       "description": "Run 1C:Accounting on the stand-in of the platform in the namespace demo-buhgalteriya. It needs no licence from 1C, amd64 nodes and four volumes of the default StorageClass."
     },
     "artifactPrefix": {
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
       "type": "string",
       "minLength": 1,
       "default": "assnetes-apps-default",
       "description": "Common prefix of the artifact names of this repository. It changes only if the repository is connected under another name."
     },
     "artifactNamespace": {
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
       "type": "string",
       "minLength": 1,
       "default": "cozy-system",

@@ -2,5 +2,5 @@ apiVersion: v2
 name: assnetes-flux
 description: The two controllers of Flux that apply the statements of BukhOps ledgers
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "2.10.2" # crds/ and files/ come from tools/vendor.py

@@ -36,7 +36,7 @@ spec:
       key: super-admin.svc
   chartRef:
     kind: ExternalArtifact
-    name: {{ .root.Values.artifactPrefix }}-assnetes-{{ .part }}
+    name: {{ printf "%s-assnetes-%s" .root.Values.artifactPrefix .part | quote }}
     namespace: {{ .root.Values.artifactNamespace | quote }}
   install:
     createNamespace: true
